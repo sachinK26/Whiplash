@@ -284,3 +284,4 @@ export default function ItemDetailsModal({ isOpen, onClose, selectedItem, onOpen
     </div>
   );
 }
+

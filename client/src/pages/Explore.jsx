@@ -211,3 +211,4 @@ export default function Explore({ onSelectItem, onOpenReviewModal }) {
     </div>
   );
 }
+

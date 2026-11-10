@@ -450,3 +450,4 @@ export default function Profile({ onSelectItem, onOpenReviewModal }) {
     </div>
   );
 }
+
