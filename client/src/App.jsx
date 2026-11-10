@@ -2,19 +2,25 @@ import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import SearchModal from './components/SearchModal';
-import AlbumDetailsModal from './components/AlbumDetailsModal';
+import ItemDetailsModal from './components/ItemDetailsModal';
 import ReviewModal from './components/ReviewModal';
 import Home from './pages/Home';
+import Explore from './pages/Explore';
+import Profile from './pages/Profile';
 import Login from './pages/Login';
 import Register from './pages/Register';
 
 function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [selectedAlbumId, setSelectedAlbumId] = useState(null);
+  const [selectedItem, setSelectedItem] = useState(null);
   const [reviewTarget, setReviewTarget] = useState(null);
 
-  const handleOpenReviewModal = (albumOrTrack) => {
-    setReviewTarget(albumOrTrack);
+  const handleOpenReviewModal = (item) => {
+    setReviewTarget(item);
+  };
+
+  const handleSelectItem = (item) => {
+    setSelectedItem(item);
   };
 
   return (
@@ -29,7 +35,34 @@ function App() {
               element={
                 <Home
                   onOpenSearch={() => setIsSearchOpen(true)}
-                  onSelectAlbum={(id) => setSelectedAlbumId(id)}
+                  onSelectItem={handleSelectItem}
+                  onOpenReviewModal={handleOpenReviewModal}
+                />
+              }
+            />
+            <Route
+              path="/explore"
+              element={
+                <Explore
+                  onSelectItem={handleSelectItem}
+                  onOpenReviewModal={handleOpenReviewModal}
+                />
+              }
+            />
+            <Route
+              path="/profile/:username"
+              element={
+                <Profile
+                  onSelectItem={handleSelectItem}
+                  onOpenReviewModal={handleOpenReviewModal}
+                />
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <Profile
+                  onSelectItem={handleSelectItem}
                   onOpenReviewModal={handleOpenReviewModal}
                 />
               }
@@ -43,13 +76,19 @@ function App() {
         <SearchModal
           isOpen={isSearchOpen}
           onClose={() => setIsSearchOpen(false)}
-          onSelectAlbum={(id) => setSelectedAlbumId(id)}
+          onSelectAlbum={(itemOrId) => {
+            if (typeof itemOrId === 'string') {
+              setSelectedItem({ id: itemOrId, targetType: 'album' });
+            } else {
+              setSelectedItem(itemOrId);
+            }
+          }}
         />
 
-        <AlbumDetailsModal
-          isOpen={Boolean(selectedAlbumId)}
-          spotifyId={selectedAlbumId}
-          onClose={() => setSelectedAlbumId(null)}
+        <ItemDetailsModal
+          isOpen={Boolean(selectedItem)}
+          selectedItem={selectedItem}
+          onClose={() => setSelectedItem(null)}
           onOpenReviewModal={handleOpenReviewModal}
         />
 

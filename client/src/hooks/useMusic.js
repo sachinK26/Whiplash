@@ -34,6 +34,21 @@ export function useAlbum(spotifyId) {
 }
 
 /**
+ * Fetch Track details by Spotify ID
+ */
+export function useTrack(spotifyId) {
+  return useQuery({
+    queryKey: ['spotify', 'track', spotifyId],
+    queryFn: async () => {
+      const { data } = await api.get(`/spotify/track/${spotifyId}`);
+      return data?.data || data;
+    },
+    enabled: Boolean(spotifyId),
+    staleTime: 1000 * 60 * 10,
+  });
+}
+
+/**
  * Fetch Reviews for a specific item or user
  */
 export function useReviews(filters = {}) {
@@ -62,7 +77,7 @@ export function useReviewStats(spotifyId) {
 }
 
 /**
- * Mutation to Submit a Review
+ * Mutation to Submit a Review (tracks or albums)
  */
 export function useSubmitReview() {
   const queryClient = useQueryClient();
@@ -76,6 +91,7 @@ export function useSubmitReview() {
       if (variables.spotifyId) {
         queryClient.invalidateQueries({ queryKey: ['reviews', 'stats', variables.spotifyId] });
       }
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
     },
   });
 }
@@ -92,6 +108,52 @@ export function useToggleLikeReview() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['reviews'] });
+    },
+  });
+}
+
+/**
+ * Fetch user profile (with Letterboxd stats, hearlist, favourites)
+ */
+export function useUserProfile(username) {
+  return useQuery({
+    queryKey: ['profile', username],
+    queryFn: async () => {
+      const { data } = await api.get(`/users/profile/${username}`);
+      return data?.data || data;
+    },
+    enabled: Boolean(username),
+  });
+}
+
+/**
+ * Toggle item in user's Hearlist
+ */
+export function useToggleHearlist() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (item) => {
+      const { data } = await api.post('/users/hearlist', item);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+    },
+  });
+}
+
+/**
+ * Toggle item in user's Top 4 Favourites
+ */
+export function useToggleFavourite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (item) => {
+      const { data } = await api.post('/users/favourites', item);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
     },
   });
 }

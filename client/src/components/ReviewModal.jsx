@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useSubmitReview } from '../hooks/useMusic';
+import { useSubmitReview, useToggleHearlist, useToggleFavourite } from '../hooks/useMusic';
 
 export default function ReviewModal({ isOpen, onClose, targetItem }) {
   const { isAuthenticated } = useSelector((state) => state.auth);
@@ -9,72 +9,119 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
   const [body, setBody] = useState('');
   const [containsSpoilers, setContainsSpoilers] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   const submitMutation = useSubmitReview();
+  const hearlistMutation = useToggleHearlist();
+  const favouriteMutation = useToggleFavourite();
 
   if (!isOpen || !targetItem) return null;
+
+  const isTrack = targetItem.targetType === 'track';
+  const title = isTrack
+    ? (targetItem.name || targetItem.trackName || targetItem.title)
+    : (targetItem.name || targetItem.albumName || targetItem.title);
+
+  const artistNames = targetItem.artistNames || (targetItem.artists ? targetItem.artists.map(a => a.name) : []);
+  const coverImage = targetItem.coverImage || targetItem.coverImages?.[0]?.url || '';
+  const releaseYear = targetItem.releaseYear || (targetItem.releaseDate ? parseInt(targetItem.releaseDate.slice(0, 4)) : null);
+  const spotifyId = targetItem.id || targetItem.spotifyId;
+  const targetType = targetItem.targetType || 'album';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
+    setSuccessMessage('');
 
     if (!isAuthenticated) {
-      setErrorMessage('You must be signed in to submit a review.');
+      setErrorMessage('You must be signed in to submit a rating or log.');
       return;
     }
 
     try {
       await submitMutation.mutateAsync({
-        spotifyId: targetItem.id || targetItem.spotifyId,
-        targetType: targetItem.targetType || 'album',
+        spotifyId,
+        targetType,
         rating: Number(rating),
         body,
-        trackName: targetItem.targetType === 'track' ? (targetItem.name || targetItem.title) : '',
-        albumName: targetItem.targetType === 'album' || !targetItem.targetType ? (targetItem.albumName || targetItem.name || targetItem.title) : '',
-        artistNames: targetItem.artistNames || (targetItem.artists ? targetItem.artists.map(a => a.name) : []),
-        coverImage: targetItem.coverImage || targetItem.coverImages?.[0]?.url || '',
-        releaseYear: targetItem.releaseYear || (targetItem.releaseDate ? parseInt(targetItem.releaseDate.slice(0, 4)) : null),
+        trackName: isTrack ? title : '',
+        albumName: !isTrack ? title : (targetItem.albumName || ''),
+        artistNames,
+        coverImage,
+        releaseYear,
         containsSpoilers,
       });
 
-      // Reset and close
-      setBody('');
-      onClose();
+      setSuccessMessage('Logged successfully!');
+      setTimeout(() => {
+        setBody('');
+        setSuccessMessage('');
+        onClose();
+      }, 700);
     } catch (err) {
       setErrorMessage(err.response?.data?.message || 'Failed to submit review');
     }
   };
 
+  const handleToggleHearlist = () => {
+    if (!isAuthenticated) return;
+    hearlistMutation.mutate({
+      spotifyId,
+      targetType,
+      title,
+      artistNames,
+      coverImage,
+      releaseYear,
+    });
+  };
+
+  const handleToggleFavourite = () => {
+    if (!isAuthenticated) return;
+    favouriteMutation.mutate({
+      spotifyId,
+      targetType,
+      title,
+      artistNames,
+      coverImage,
+      releaseYear,
+    });
+  };
+
   const stars = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
       <div className="fixed inset-0" onClick={onClose} />
 
       <div className="relative w-full max-w-lg card-quiet bg-[var(--color-plum-900)] border border-[var(--color-sand-800)] p-6 shadow-2xl rounded-2xl z-10 space-y-5">
         {/* Modal Header */}
         <div className="flex items-start justify-between border-b border-[var(--color-border-subtle)] pb-4">
           <div className="flex items-center gap-3">
-            {targetItem.coverImage ? (
+            {coverImage ? (
               <img
-                src={targetItem.coverImage}
+                src={coverImage}
                 alt="Cover"
-                className="w-12 h-12 rounded object-cover shadow-sm bg-[var(--color-plum-950)]"
+                className="w-12 h-12 rounded-lg object-cover shadow-sm bg-[var(--color-plum-950)] border border-[var(--color-sand-800)]"
               />
             ) : (
-              <div className="w-12 h-12 rounded bg-[var(--color-plum-950)] flex items-center justify-center text-lg">
-                💿
+              <div className="w-12 h-12 rounded-lg bg-[var(--color-plum-950)] flex items-center justify-center text-lg border border-[var(--color-sand-800)]">
+                {isTrack ? '🎵' : '💿'}
               </div>
             )}
             <div>
-              <p className="text-xs uppercase tracking-wider text-[var(--color-sand-400)]">
-                Log / Review
-              </p>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--color-sand-400)]">
+                  Log / Review {isTrack ? 'Song' : 'Album'}
+                </span>
+                <span className="text-[10px] px-1.5 py-0.2 rounded font-mono uppercase bg-[var(--color-plum-800)] text-[var(--color-accent)]">
+                  {targetType}
+                </span>
+              </div>
               <h3 className="text-base font-bold text-[var(--color-text-main)] truncate max-w-xs">
-                {targetItem.name || targetItem.albumName || targetItem.title}
+                {title}
               </h3>
               <p className="text-xs text-[var(--color-text-muted)] truncate">
-                {targetItem.artistNames?.join(', ') || targetItem.artists?.map(a => a.name).join(', ')}
+                {artistNames.join(', ')}
               </p>
             </div>
           </div>
@@ -86,11 +133,41 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
           </button>
         </div>
 
+        {/* Quick Letterboxd Quick-actions (Hearlist & Favourite) */}
+        {isAuthenticated && (
+          <div className="flex items-center gap-2 text-xs">
+            <button
+              type="button"
+              onClick={handleToggleHearlist}
+              disabled={hearlistMutation.isPending}
+              className="flex-1 py-1.5 px-3 rounded-lg bg-[var(--color-plum-850)] border border-[var(--color-sand-800)] text-[var(--color-sand-300)] hover:text-[var(--color-text-main)] hover:border-[var(--color-sand-600)] transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span>🎧</span>
+              <span>Add to Hearlist</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleFavourite}
+              disabled={favouriteMutation.isPending}
+              className="flex-1 py-1.5 px-3 rounded-lg bg-[var(--color-plum-850)] border border-[var(--color-sand-800)] text-[var(--color-sand-300)] hover:text-[var(--color-accent)] hover:border-[var(--color-sand-600)] transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span>★</span>
+              <span>Top 4 Favourite</span>
+            </button>
+          </div>
+        )}
+
         {/* Review Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && (
             <div className="p-3 text-xs rounded-lg bg-red-950/60 border border-red-900 text-red-200">
               {errorMessage}
+            </div>
+          )}
+
+          {successMessage && (
+            <div className="p-3 text-xs rounded-lg bg-emerald-950/60 border border-emerald-900 text-emerald-200">
+              {successMessage}
             </div>
           )}
 
@@ -116,7 +193,7 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
                     onMouseLeave={() => setHoverRating(null)}
                     className={`h-7 px-1.5 flex-1 rounded flex items-center justify-center text-[11px] font-mono font-medium transition-all ${
                       isSelected
-                        ? 'bg-[var(--color-accent)] text-[var(--color-plum-950)] font-bold'
+                        ? 'bg-[var(--color-accent)] text-[var(--color-plum-950)] font-bold shadow-sm'
                         : 'bg-[var(--color-plum-950)] border border-[var(--color-sand-800)] text-[var(--color-text-faint)] hover:border-[var(--color-sand-600)]'
                     }`}
                   >
@@ -130,18 +207,22 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
           {/* Review Body */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-sand-300)] mb-1.5">
-              Review (optional)
+              Review or Notes (optional)
             </label>
             <textarea
               rows={4}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder="What are your thoughts on this record? Production, highlights, atmosphere..."
+              placeholder={
+                isTrack
+                  ? "What makes this track stand out? Lyrics, melody, hook, production..."
+                  : "What are your thoughts on this record? Production, atmosphere, track highlights..."
+              }
               className="w-full rounded-lg px-3 py-2.5 bg-[var(--color-plum-950)] border border-[var(--color-sand-800)] text-sm text-[var(--color-text-main)] placeholder-[var(--color-text-faint)] focus:outline-none focus:border-[var(--color-sand-500)] resize-none"
             />
           </div>
 
-          {/* Options */}
+          {/* Spoilers */}
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -151,7 +232,7 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
               className="accent-[var(--color-accent)] rounded"
             />
             <label htmlFor="spoilers" className="text-xs text-[var(--color-text-muted)] cursor-pointer">
-              Mark as containing spoilers
+              Mark as containing spoilers / plot details
             </label>
           </div>
 
@@ -169,7 +250,7 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
               disabled={submitMutation.isPending}
               className="btn-accent px-5"
             >
-              {submitMutation.isPending ? 'Publishing...' : 'Publish Log'}
+              {submitMutation.isPending ? 'Logging...' : 'Log Music'}
             </button>
           </div>
         </form>
@@ -177,4 +258,3 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
     </div>
   );
 }
-

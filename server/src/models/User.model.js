@@ -49,6 +49,29 @@ const userSchema = new mongoose.Schema(
     reviewCount:  { type: Number, default: 0 },
     listsCount:   { type: Number, default: 0 },
 
+    // Letterboxd features: Favourites (top 4) & Hearlist / Watchlist
+    favourites: [
+      {
+        spotifyId: { type: String, required: true },
+        targetType: { type: String, enum: ['track', 'album'], required: true },
+        title: { type: String, default: '' },
+        artistNames: [{ type: String }],
+        coverImage: { type: String, default: '' },
+        releaseYear: { type: Number },
+      },
+    ],
+    hearlist: [
+      {
+        spotifyId: { type: String, required: true },
+        targetType: { type: String, enum: ['track', 'album'], required: true },
+        title: { type: String, default: '' },
+        artistNames: [{ type: String }],
+        coverImage: { type: String, default: '' },
+        releaseYear: { type: Number },
+        addedAt: { type: Date, default: Date.now },
+      },
+    ],
+
     // Optional Spotify OAuth link
     spotifyId:           { type: String, default: null },
     spotifyAccessToken:  { type: String, default: null },

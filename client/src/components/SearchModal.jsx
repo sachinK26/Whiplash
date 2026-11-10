@@ -158,12 +158,11 @@ export default function SearchModal({ isOpen, onClose, onSelectAlbum }) {
                   <div className="space-y-1">
                     {tracks.map((track) => {
                       const trackId = track.id || track.spotifyId;
-                      const targetAlbumId = track.albumId || trackId;
                       return (
                         <button
                           key={trackId}
                           onClick={() => {
-                            onSelectAlbum(targetAlbumId);
+                            onSelectAlbum({ ...track, targetType: 'track' });
                             onClose();
                           }}
                           className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-[var(--color-plum-800)] text-left transition-colors group border border-transparent hover:border-[var(--color-sand-800)]"
