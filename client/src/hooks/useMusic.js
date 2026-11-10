@@ -1,94 +1,97 @@
-import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import api from '../services/api';
 
 /**
- * useSpotifySearch — example TanStack Query hook
- * ─────────────────────────────────────────────────────
- * Fetches Spotify search results from the backend proxy.
- *
- * @param {string} query  - search term (e.g. "Radiohead")
- * @param {string} type   - comma-separated Spotify types (default "track,album")
- *
- * Usage:
- *   const { data, isLoading, isError } = useSpotifySearch('Radiohead');
- *   data.results.tracks  // normalised track array
- *   data.results.albums  // normalised album array
+ * Search Spotify catalog (tracks, albums, artists)
  */
-export function useSpotifySearch(query, type = 'track,album') {
+export function useSpotifySearch(query, type = 'album,track') {
   return useQuery({
-    // Key includes query + type so each unique search gets its own cache slot
     queryKey: ['spotify', 'search', query, type],
     queryFn: async () => {
-      const { data } = await axios.get('/api/spotify/search', {
-        params: { q: query, type, limit: 20 },
+      const { data } = await api.get('/spotify/search', {
+        params: { q: query, type, limit: 16 },
       });
       return data;
     },
-    // Don't fire until the user has typed something
     enabled: Boolean(query && query.trim().length > 1),
-    // Keep previous results visible while next page loads
     placeholderData: (prev) => prev,
   });
 }
 
 /**
- * useAlbum — fetch a single album's details + community stats
- * @param {string} spotifyId
+ * Fetch Album details by Spotify ID
  */
 export function useAlbum(spotifyId) {
   return useQuery({
     queryKey: ['spotify', 'album', spotifyId],
     queryFn: async () => {
-      const { data } = await axios.get(`/api/spotify/album/${spotifyId}`);
-      return data;
+      const { data } = await api.get(`/spotify/album/${spotifyId}`);
+      return data?.data || data;
     },
     enabled: Boolean(spotifyId),
-    staleTime: 1000 * 60 * 5, // albums don't change — cache for 5 minutes
+    staleTime: 1000 * 60 * 10,
   });
 }
 
 /**
- * useTrack — fetch a single track's details + community stats
- * @param {string} spotifyId
- */
-export function useTrack(spotifyId) {
-  return useQuery({
-    queryKey: ['spotify', 'track', spotifyId],
-    queryFn: async () => {
-      const { data } = await axios.get(`/api/spotify/track/${spotifyId}`);
-      return data;
-    },
-    enabled: Boolean(spotifyId),
-    staleTime: 1000 * 60 * 5,
-  });
-}
-
-/**
- * useReviews — paginated reviews list
- * @param {object} filters  - { spotifyId, targetType, sort, page, limit }
+ * Fetch Reviews for a specific item or user
  */
 export function useReviews(filters = {}) {
   return useQuery({
     queryKey: ['reviews', filters],
     queryFn: async () => {
-      const { data } = await axios.get('/api/reviews', { params: filters });
+      const { data } = await api.get('/reviews', { params: filters });
       return data;
     },
+    enabled: Boolean(filters.spotifyId || filters.author || Object.keys(filters).length === 0),
   });
 }
 
 /**
- * useReviewStats — aggregate rating stats for a track/album
- * @param {string} spotifyId
+ * Fetch Aggregate Review stats for a track or album
  */
 export function useReviewStats(spotifyId) {
   return useQuery({
     queryKey: ['reviews', 'stats', spotifyId],
     queryFn: async () => {
-      const { data } = await axios.get(`/api/reviews/stats/${spotifyId}`);
-      return data;
+      const { data } = await api.get(`/reviews/stats/${spotifyId}`);
+      return data?.data || data;
     },
     enabled: Boolean(spotifyId),
   });
 }
 
+/**
+ * Mutation to Submit a Review
+ */
+export function useSubmitReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (reviewPayload) => {
+      const { data } = await api.post('/reviews', reviewPayload);
+      return data;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['reviews'] });
+      if (variables.spotifyId) {
+        queryClient.invalidateQueries({ queryKey: ['reviews', 'stats', variables.spotifyId] });
+      }
+    },
+  });
+}
+
+/**
+ * Mutation to Toggle Like on a Review
+ */
+export function useToggleLikeReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (reviewId) => {
+      const { data } = await api.post(`/reviews/${reviewId}/like`);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['reviews'] });
+    },
+  });
+}
