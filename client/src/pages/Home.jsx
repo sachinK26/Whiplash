@@ -231,3 +231,4 @@ export default function Home({ onOpenSearch, onSelectAlbum, onOpenReviewModal })
     </div>
   );
 }
+

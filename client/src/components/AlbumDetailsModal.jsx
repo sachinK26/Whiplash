@@ -211,3 +211,4 @@ export default function AlbumDetailsModal({ isOpen, onClose, spotifyId, onOpenRe
     </div>
   );
 }
+
