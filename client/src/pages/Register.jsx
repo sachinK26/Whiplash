@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setCredentials } from '../store/slices/authSlice';
 import api from '../services/api';
+import { ArrowUpRight } from 'lucide-react';
 
 export default function Register() {
   const [username, setUsername] = useState('');
@@ -29,14 +30,12 @@ export default function Register() {
       });
 
       if (response.data?.success) {
-        // Dispatch credentials to Redux store + localStorage
         dispatch(
           setCredentials({
             user: response.data.user,
             token: response.data.token,
           })
         );
-        // Redirect to homepage
         navigate('/');
       } else {
         setErrorMessage(response.data?.message || 'Registration failed');
@@ -45,7 +44,7 @@ export default function Register() {
       const errorMsg =
         err.response?.data?.message ||
         err.response?.data?.errors?.[0]?.message ||
-        'Server unreachable. Please ensure the backend is running.';
+        'Server unreachable.';
       setErrorMessage(errorMsg);
     } finally {
       setIsLoading(false);
@@ -53,26 +52,26 @@ export default function Register() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-4 bg-[var(--color-bg-base)]">
-      <div className="w-full max-w-sm card-quiet bg-[var(--color-plum-900)] border border-[var(--color-sand-800)] p-8 shadow-2xl rounded-2xl space-y-6">
-        <div className="text-center space-y-1">
-          <Link to="/" className="inline-block text-xl font-bold tracking-tight text-[var(--color-text-main)]">
+    <main className="min-h-screen flex items-center justify-center p-6 bg-[var(--bg-canvas)]">
+      <div className="w-full max-w-sm glass-panel-elevated p-8 sm:p-9 shadow-[0_24px_64px_rgba(0,0,0,0.8)] rounded-2xl space-y-6">
+        <div className="space-y-1.5 text-center">
+          <Link to="/" className="inline-block text-xs font-mono font-bold tracking-[0.2em] uppercase text-[var(--text-faint)] hover:text-[var(--text-main)] transition-colors">
             WHIPLASH
           </Link>
-          <h2 className="text-sm font-semibold text-[var(--color-sand-300)] uppercase tracking-wider">
-            Create your account
+          <h2 className="text-xl font-bold tracking-tight text-[var(--text-main)]">
+            Create Profile
           </h2>
         </div>
 
         {errorMessage && (
-          <div className="p-3 text-xs rounded-lg bg-red-950/60 border border-red-900 text-red-200">
+          <div className="p-3 text-xs rounded-xl bg-red-950/60 border border-red-900/60 text-red-200">
             {errorMessage}
           </div>
         )}
 
-        <form onSubmit={handleRegister} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-sand-400)] mb-1">
+        <form onSubmit={handleRegister} className="space-y-3.5">
+          <div className="space-y-1">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-faint)]">
               Username
             </label>
             <input
@@ -80,29 +79,29 @@ export default function Register() {
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="e.g. musiclover"
-              className="input-minimal"
+              placeholder="Username"
+              className="input-editorial"
               minLength={3}
               maxLength={30}
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-sand-400)] mb-1">
+          <div className="space-y-1">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-faint)]">
               Display Name (Optional)
             </label>
             <input
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="e.g. Alex"
-              className="input-minimal"
+              placeholder="Name or Alias"
+              className="input-editorial"
               maxLength={50}
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-sand-400)] mb-1">
+          <div className="space-y-1">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-faint)]">
               Email Address
             </label>
             <input
@@ -111,13 +110,13 @@ export default function Register() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@domain.com"
-              className="input-minimal"
+              className="input-editorial"
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-sand-400)] mb-1">
-              Password (min 8 chars)
+          <div className="space-y-1">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-faint)]">
+              Password (min 8)
             </label>
             <input
               type="password"
@@ -125,7 +124,7 @@ export default function Register() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="input-minimal"
+              className="input-editorial"
               minLength={8}
             />
           </div>
@@ -133,15 +132,16 @@ export default function Register() {
           <button
             type="submit"
             disabled={isLoading}
-            className="btn-accent w-full justify-center mt-2"
+            className="btn-sand w-full mt-2"
           >
-            {isLoading ? 'Creating account...' : 'Create Account'}
+            <span>{isLoading ? 'Creating account...' : 'Create Account'}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </form>
 
-        <p className="text-xs text-center text-[var(--color-text-faint)]">
-          Already have an account?{' '}
-          <Link to="/login" className="text-[var(--color-accent)] hover:underline font-medium">
+        <p className="text-xs text-center text-[var(--text-faint)]">
+          Already a member?{' '}
+          <Link to="/login" className="text-[var(--text-muted)] hover:text-[var(--text-main)] underline font-medium">
             Sign in
           </Link>
         </p>
@@ -149,4 +149,3 @@ export default function Register() {
     </main>
   );
 }
-

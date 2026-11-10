@@ -1,6 +1,7 @@
 import React from 'react';
 import { useAlbum, useTrack, useReviewStats, useReviews, useToggleLikeReview, useToggleHearlist, useToggleFavourite } from '../hooks/useMusic';
 import { useSelector } from 'react-redux';
+import { X, Star, Bookmark, Heart, ExternalLink, Disc, Music2, HeartHandshake } from 'lucide-react';
 
 export default function ItemDetailsModal({ isOpen, onClose, selectedItem, onOpenReviewModal }) {
   const { isAuthenticated } = useSelector((state) => state.auth);
@@ -9,7 +10,6 @@ export default function ItemDetailsModal({ isOpen, onClose, selectedItem, onOpen
   const targetType = selectedItem?.targetType || 'album';
   const isTrack = targetType === 'track';
 
-  // Conditionally fetch album or track data
   const { data: albumData, isLoading: isAlbumLoading } = useAlbum(!isTrack ? spotifyId : null);
   const { data: trackData, isLoading: isTrackLoading } = useTrack(isTrack ? spotifyId : null);
   const { data: stats } = useReviewStats(spotifyId);
@@ -44,117 +44,118 @@ export default function ItemDetailsModal({ isOpen, onClose, selectedItem, onOpen
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in">
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className="relative w-full max-w-3xl card-quiet bg-[var(--color-plum-900)] border border-[var(--color-sand-800)] shadow-2xl rounded-2xl z-10 flex flex-col max-h-[88vh] overflow-hidden">
-        {/* Top bar with close */}
-        <div className="flex items-center justify-between px-6 py-3.5 border-b border-[var(--color-border-subtle)] bg-[var(--color-plum-950)]/70">
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)]" />
-            <span className="text-xs uppercase tracking-wider text-[var(--color-sand-400)] font-semibold">
-              {isTrack ? 'Song / Track Details' : 'Album Release Details'}
-            </span>
-          </div>
+      <div className="relative w-full max-w-3xl glass-panel-elevated shadow-[0_24px_64px_rgba(0,0,0,0.85)] rounded-2xl z-10 flex flex-col max-h-[88vh] overflow-hidden">
+        {/* Minimalist Top Bar */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-subtle)] bg-[var(--color-plum-950)]/70">
+          <span className="text-[10px] uppercase font-mono tracking-[0.16em] text-[var(--text-faint)]">
+            {isTrack ? 'Song Entry' : 'Album Entry'}
+          </span>
           <button
             onClick={onClose}
-            className="text-[var(--color-text-faint)] hover:text-[var(--color-text-main)] text-sm px-2 py-0.5 rounded transition-colors"
+            className="icon-button p-1.5"
+            title="Close"
           >
-            ✕
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content body */}
-        <div className="overflow-y-auto p-6 space-y-6">
+        <div className="overflow-y-auto p-6 sm:p-8 space-y-8">
           {isLoading ? (
             <div className="py-20 flex flex-col items-center justify-center gap-3">
-              <span className="w-6 h-6 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs text-[var(--color-text-faint)]">Fetching metadata from Spotify...</p>
+              <span className="w-5 h-5 border-2 border-[var(--color-sand-200)] border-t-transparent rounded-full animate-spin" />
+              <p className="text-xs text-[var(--text-faint)]">Syncing Spotify entry...</p>
             </div>
           ) : !item && !selectedItem ? (
-            <div className="py-12 text-center text-sm text-[var(--color-text-muted)]">
-              Details could not be found.
+            <div className="py-12 text-center text-xs text-[var(--text-muted)]">
+              Entry could not be retrieved.
             </div>
           ) : (
             <>
               {/* Hero Info */}
-              <div className="flex flex-col sm:flex-row gap-6 items-start">
-                <img
-                  src={coverImage}
-                  alt={title}
-                  className="w-36 h-36 sm:w-44 sm:h-44 rounded-xl object-cover shadow-lg border border-[var(--color-sand-800)] bg-[var(--color-plum-950)] shrink-0"
-                />
+              <div className="flex flex-col sm:flex-row gap-6 sm:gap-8 items-start">
+                <div className="relative shrink-0 mx-auto sm:mx-0">
+                  <img
+                    src={coverImage}
+                    alt={title}
+                    className="w-40 h-40 sm:w-48 sm:h-48 rounded-2xl object-cover shadow-[0_12px_28px_rgba(0,0,0,0.65)] border border-[var(--border-subtle)] bg-[var(--color-plum-950)]"
+                  />
+                </div>
 
-                <div className="flex-1 space-y-2.5">
-                  <div>
-                    <div className="inline-block text-[10px] uppercase font-bold tracking-wider text-[var(--color-accent)] mb-1">
-                      {isTrack ? 'Single / Track' : 'Full Album'}
-                    </div>
-                    <h2 className="text-2xl font-bold tracking-tight text-[var(--color-text-main)]">
+                <div className="flex-1 space-y-3 text-center sm:text-left">
+                  <div className="space-y-1">
+                    <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-main)] leading-snug">
                       {title}
                     </h2>
-                    <p className="text-sm font-medium text-[var(--color-text-muted)]">
+                    <p className="text-sm font-medium text-[var(--text-muted)]">
                       {artistNames.join(', ')}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--color-sand-400)] pt-1">
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs text-[var(--text-faint)] font-mono">
                     {releaseYear && <span>{releaseYear}</span>}
-                    {!isTrack && item?.totalTracks && <span>• {item.totalTracks} tracks</span>}
+                    {!isTrack && item?.totalTracks && <span>&bull; {item.totalTracks} tracks</span>}
                     {isTrack && item?.durationMs && (
                       <span>
-                        • {Math.floor(item.durationMs / 60000)}:
+                        &bull; {Math.floor(item.durationMs / 60000)}:
                         {String(Math.floor((item.durationMs % 60000) / 1000)).padStart(2, '0')}
                       </span>
                     )}
-                    {item?.albumName && isTrack && <span>• on &ldquo;{item.albumName}&rdquo;</span>}
+                    {item?.albumName && isTrack && <span>&bull; {item.albumName}</span>}
                   </div>
 
                   {/* Rating overview */}
-                  <div className="flex items-center gap-4 pt-2">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-2xl font-extrabold text-[var(--color-accent)]">
-                        {stats?.averageRating ? stats.averageRating.toFixed(1) : '—'}
-                      </span>
-                      <span className="text-xs text-[var(--color-sand-500)]">/ 5.0</span>
+                  <div className="flex items-center justify-center sm:justify-start gap-3 pt-1">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-panel border border-[var(--border-subtle)] text-[var(--color-gold)] font-mono text-sm font-bold">
+                      <Star className="w-3.5 h-3.5 fill-current" />
+                      <span>{stats?.averageRating ? stats.averageRating.toFixed(1) : '—'}</span>
                     </div>
-                    <div className="text-xs text-[var(--color-text-faint)]">
-                      {stats?.totalReviews || 0} community {stats?.totalReviews === 1 ? 'rating' : 'ratings'}
-                    </div>
+                    <span className="text-xs text-[var(--text-faint)]">
+                      {stats?.totalReviews || 0} {stats?.totalReviews === 1 ? 'rating' : 'ratings'}
+                    </span>
                   </div>
 
-                  {/* Actions */}
-                  <div className="flex flex-wrap gap-2.5 pt-3">
+                  {/* Floating Action Controls */}
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-3">
                     <button
                       onClick={() => onOpenReviewModal(payloadForActions)}
-                      className="btn-accent"
+                      className="btn-sand"
                     >
-                      ★ Rate &amp; Review
+                      <Star className="w-3.5 h-3.5 fill-current" />
+                      <span>Rate &amp; Log</span>
                     </button>
+
                     {isAuthenticated && (
                       <>
                         <button
                           onClick={() => toggleHearlistMutation.mutate(payloadForActions)}
-                          className="btn-subdued text-xs"
+                          className="icon-button"
+                          title="Add to Hearlist"
                         >
-                          🎧 Hearlist
+                          <Bookmark className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => toggleFavouriteMutation.mutate(payloadForActions)}
-                          className="btn-subdued text-xs hover:text-[var(--color-accent)]"
+                          className="icon-button hover:text-[var(--color-gold)]"
+                          title="Top 4 Favourite"
                         >
-                          ♥ Favourite
+                          <Heart className="w-4 h-4" />
                         </button>
                       </>
                     )}
+
                     {spotifyUrl && (
                       <a
                         href={spotifyUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="btn-subdued inline-flex items-center gap-1.5"
+                        className="icon-button"
+                        title="Open on Spotify"
                       >
-                        Listen on Spotify ↗
+                        <ExternalLink className="w-4 h-4" />
                       </a>
                     )}
                   </div>
@@ -163,27 +164,27 @@ export default function ItemDetailsModal({ isOpen, onClose, selectedItem, onOpen
 
               {/* Album Tracklist Preview (if viewing an album) */}
               {!isTrack && item?.tracks && item.tracks.length > 0 && (
-                <div className="space-y-2 pt-2 border-t border-[var(--color-border-subtle)]">
-                  <h4 className="text-xs uppercase font-semibold tracking-wider text-[var(--color-sand-400)]">
-                    Tracklist
+                <div className="space-y-3 pt-3 border-t border-[var(--border-subtle)]">
+                  <h4 className="text-[10px] uppercase font-semibold tracking-[0.16em] text-[var(--text-faint)]">
+                    Track Index
                   </h4>
-                  <div className="divide-y divide-[var(--color-border-subtle)] bg-[var(--color-plum-950)]/50 rounded-xl border border-[var(--color-sand-800)] max-h-48 overflow-y-auto">
+                  <div className="divide-y divide-[var(--border-subtle)] glass-panel rounded-2xl overflow-hidden max-h-56 overflow-y-auto">
                     {item.tracks.map((track, idx) => (
                       <div
                         key={track.id || track.spotifyId || idx}
-                        className="flex items-center justify-between px-3.5 py-2 text-xs hover:bg-[var(--color-plum-800)]/60 transition-colors group"
+                        className="flex items-center justify-between px-4 py-2.5 text-xs hover:bg-[var(--color-plum-800)]/60 transition-colors group"
                       >
-                        <div className="flex items-center gap-3 truncate">
-                          <span className="font-mono text-[10px] text-[var(--color-sand-500)] w-4 text-right">
+                        <div className="flex items-center gap-3.5 truncate">
+                          <span className="font-mono text-[10px] text-[var(--text-faint)] w-4 text-right">
                             {track.trackNumber || idx + 1}
                           </span>
-                          <span className="text-[var(--color-text-main)] truncate font-medium">
+                          <span className="text-[var(--text-main)] truncate font-medium">
                             {track.name || track.trackName}
                           </span>
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
                           {track.durationMs && (
-                            <span className="font-mono text-[10px] text-[var(--color-sand-500)]">
+                            <span className="font-mono text-[10px] text-[var(--text-faint)]">
                               {Math.floor(track.durationMs / 60000)}:
                               {String(Math.floor((track.durationMs % 60000) / 1000)).padStart(2, '0')}
                             </span>
@@ -200,9 +201,9 @@ export default function ItemDetailsModal({ isOpen, onClose, selectedItem, onOpen
                                 releaseYear,
                               })
                             }
-                            className="opacity-0 group-hover:opacity-100 text-[10px] text-[var(--color-accent)] font-semibold transition-opacity"
+                            className="opacity-0 group-hover:opacity-100 text-[10px] uppercase font-semibold text-[var(--color-sand-100)] hover:text-white transition-opacity"
                           >
-                            ★ Rate
+                            Rate
                           </button>
                         </div>
                       </div>
@@ -212,63 +213,63 @@ export default function ItemDetailsModal({ isOpen, onClose, selectedItem, onOpen
               )}
 
               {/* Community Reviews Section */}
-              <div className="space-y-3 pt-2 border-t border-[var(--color-border-subtle)]">
+              <div className="space-y-4 pt-3 border-t border-[var(--border-subtle)]">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs uppercase font-semibold tracking-wider text-[var(--color-sand-400)]">
-                    Community Reviews ({reviews.length})
+                  <h4 className="text-[10px] uppercase font-semibold tracking-[0.16em] text-[var(--text-faint)]">
+                    Community Impressions ({reviews.length})
                   </h4>
                   <button
                     onClick={() => onOpenReviewModal(payloadForActions)}
-                    className="text-xs text-[var(--color-accent)] hover:underline"
+                    className="text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] underline transition-colors"
                   >
-                    + Write yours
+                    Add note
                   </button>
                 </div>
 
                 {isReviewsLoading ? (
-                  <div className="py-6 text-center text-xs text-[var(--color-text-faint)]">
-                    Loading community reviews...
+                  <div className="py-6 text-center text-xs text-[var(--text-faint)]">
+                    Loading entries...
                   </div>
                 ) : reviews.length === 0 ? (
-                  <div className="py-8 text-center bg-[var(--color-plum-950)]/40 rounded-xl border border-[var(--color-sand-800)] space-y-1">
-                    <p className="text-xs text-[var(--color-text-muted)]">No reviews logged yet for this {isTrack ? 'song' : 'album'}.</p>
-                    <p className="text-[11px] text-[var(--color-text-faint)]">Be the first to share your rating!</p>
+                  <div className="py-10 text-center glass-panel rounded-2xl space-y-1">
+                    <p className="text-xs text-[var(--text-muted)]">No reviews logged yet.</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     {reviews.map((rev) => (
                       <div
                         key={rev._id}
-                        className="p-3.5 rounded-xl bg-[var(--color-plum-950)] border border-[var(--color-sand-800)] space-y-2"
+                        className="p-4 rounded-xl glass-panel space-y-2.5"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-[var(--color-text-main)]">
+                            <span className="text-xs font-semibold text-[var(--text-main)]">
                               {rev.author?.displayName || rev.author?.username || 'Listener'}
                             </span>
-                            <span className="text-[10px] text-[var(--color-sand-500)]">
+                            <span className="text-[10px] font-mono text-[var(--text-faint)]">
                               {new Date(rev.createdAt).toLocaleDateString()}
                             </span>
                           </div>
-                          <span className="text-xs font-mono font-bold text-[var(--color-accent)] bg-[var(--color-plum-900)] px-2 py-0.5 rounded border border-[var(--color-sand-800)]">
-                            ★ {rev.rating.toFixed(1)}
+                          <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-[var(--color-gold)]">
+                            <Star className="w-3 h-3 fill-current" />
+                            {rev.rating.toFixed(1)}
                           </span>
                         </div>
 
                         {rev.body && (
-                          <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
-                            {rev.body}
+                          <p className="text-xs text-[var(--text-muted)] leading-relaxed font-light italic">
+                            &ldquo;{rev.body}&rdquo;
                           </p>
                         )}
 
-                        <div className="flex items-center gap-2 pt-1 text-[11px] text-[var(--color-sand-500)]">
+                        <div className="flex items-center gap-2 pt-1 text-[11px] text-[var(--text-faint)]">
                           <button
                             onClick={() => isAuthenticated && toggleLikeMutation.mutate(rev._id)}
-                            className={`flex items-center gap-1 hover:text-[var(--color-text-main)] transition-colors ${
-                              rev.isLiked ? 'text-[var(--color-accent)] font-semibold' : ''
+                            className={`flex items-center gap-1 hover:text-[var(--text-main)] transition-colors ${
+                              rev.isLiked ? 'text-[var(--color-sand-100)] font-semibold' : ''
                             }`}
                           >
-                            <span>♥</span>
+                            <Heart className={`w-3.5 h-3.5 ${rev.isLiked ? 'fill-current' : ''}`} />
                             <span>{rev.likeCount || 0}</span>
                           </button>
                         </div>
@@ -284,4 +285,3 @@ export default function ItemDetailsModal({ isOpen, onClose, selectedItem, onOpen
     </div>
   );
 }
-

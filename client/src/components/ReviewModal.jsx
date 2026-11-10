@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useSubmitReview, useToggleHearlist, useToggleFavourite } from '../hooks/useMusic';
+import { X, Star, Bookmark, Heart, Disc, Music2 } from 'lucide-react';
 
 export default function ReviewModal({ isOpen, onClose, targetItem }) {
   const { isAuthenticated } = useSelector((state) => state.auth);
@@ -34,7 +35,7 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
     setSuccessMessage('');
 
     if (!isAuthenticated) {
-      setErrorMessage('You must be signed in to submit a rating or log.');
+      setErrorMessage('Sign in required to log music.');
       return;
     }
 
@@ -52,136 +53,86 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
         containsSpoilers,
       });
 
-      setSuccessMessage('Logged successfully!');
+      setSuccessMessage('Entry saved to diary.');
       setTimeout(() => {
         setBody('');
         setSuccessMessage('');
         onClose();
-      }, 700);
+      }, 600);
     } catch (err) {
-      setErrorMessage(err.response?.data?.message || 'Failed to submit review');
+      setErrorMessage(err.response?.data?.message || 'Failed to save entry.');
     }
-  };
-
-  const handleToggleHearlist = () => {
-    if (!isAuthenticated) return;
-    hearlistMutation.mutate({
-      spotifyId,
-      targetType,
-      title,
-      artistNames,
-      coverImage,
-      releaseYear,
-    });
-  };
-
-  const handleToggleFavourite = () => {
-    if (!isAuthenticated) return;
-    favouriteMutation.mutate({
-      spotifyId,
-      targetType,
-      title,
-      artistNames,
-      coverImage,
-      releaseYear,
-    });
   };
 
   const stars = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className="relative w-full max-w-lg card-quiet bg-[var(--color-plum-900)] border border-[var(--color-sand-800)] p-6 shadow-2xl rounded-2xl z-10 space-y-5">
+      <div className="relative w-full max-w-md glass-panel-elevated shadow-[0_24px_64px_rgba(0,0,0,0.85)] p-6 sm:p-7 rounded-2xl z-10 space-y-6">
         {/* Modal Header */}
-        <div className="flex items-start justify-between border-b border-[var(--color-border-subtle)] pb-4">
-          <div className="flex items-center gap-3">
+        <div className="flex items-start justify-between border-b border-[var(--border-subtle)] pb-4">
+          <div className="flex items-center gap-3.5">
             {coverImage ? (
               <img
                 src={coverImage}
                 alt="Cover"
-                className="w-12 h-12 rounded-lg object-cover shadow-sm bg-[var(--color-plum-950)] border border-[var(--color-sand-800)]"
+                className="w-12 h-12 rounded-xl object-cover bg-[var(--color-plum-950)] border border-[var(--border-subtle)] shadow-sm shrink-0"
               />
             ) : (
-              <div className="w-12 h-12 rounded-lg bg-[var(--color-plum-950)] flex items-center justify-center text-lg border border-[var(--color-sand-800)]">
-                {isTrack ? '🎵' : '💿'}
+              <div className="w-12 h-12 rounded-xl bg-[var(--color-plum-950)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 text-[var(--text-faint)]">
+                {isTrack ? <Music2 className="w-5 h-5" /> : <Disc className="w-5 h-5" />}
               </div>
             )}
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--color-sand-400)]">
-                  Log / Review {isTrack ? 'Song' : 'Album'}
-                </span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded font-mono uppercase bg-[var(--color-plum-800)] text-[var(--color-accent)]">
-                  {targetType}
-                </span>
-              </div>
-              <h3 className="text-base font-bold text-[var(--color-text-main)] truncate max-w-xs">
+            <div className="min-w-0">
+              <span className="text-[10px] uppercase font-mono tracking-wider text-[var(--text-faint)]">
+                {isTrack ? 'Rate Song' : 'Rate Album'}
+              </span>
+              <h3 className="text-sm font-bold text-[var(--text-main)] truncate max-w-[220px]">
                 {title}
               </h3>
-              <p className="text-xs text-[var(--color-text-muted)] truncate">
+              <p className="text-[11px] text-[var(--text-muted)] truncate max-w-[220px]">
                 {artistNames.join(', ')}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-[var(--color-text-faint)] hover:text-[var(--color-text-main)] text-sm px-2 py-1"
+            className="icon-button p-1.5"
+            title="Close"
           >
-            ✕
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Quick Letterboxd Quick-actions (Hearlist & Favourite) */}
-        {isAuthenticated && (
-          <div className="flex items-center gap-2 text-xs">
-            <button
-              type="button"
-              onClick={handleToggleHearlist}
-              disabled={hearlistMutation.isPending}
-              className="flex-1 py-1.5 px-3 rounded-lg bg-[var(--color-plum-850)] border border-[var(--color-sand-800)] text-[var(--color-sand-300)] hover:text-[var(--color-text-main)] hover:border-[var(--color-sand-600)] transition-colors flex items-center justify-center gap-1.5"
-            >
-              <span>🎧</span>
-              <span>Add to Hearlist</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleToggleFavourite}
-              disabled={favouriteMutation.isPending}
-              className="flex-1 py-1.5 px-3 rounded-lg bg-[var(--color-plum-850)] border border-[var(--color-sand-800)] text-[var(--color-sand-300)] hover:text-[var(--color-accent)] hover:border-[var(--color-sand-600)] transition-colors flex items-center justify-center gap-1.5"
-            >
-              <span>★</span>
-              <span>Top 4 Favourite</span>
-            </button>
-          </div>
-        )}
-
-        {/* Review Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-5">
           {errorMessage && (
-            <div className="p-3 text-xs rounded-lg bg-red-950/60 border border-red-900 text-red-200">
+            <div className="p-3 text-xs rounded-xl bg-red-950/60 border border-red-900/60 text-red-200">
               {errorMessage}
             </div>
           )}
 
           {successMessage && (
-            <div className="p-3 text-xs rounded-lg bg-emerald-950/60 border border-emerald-900 text-emerald-200">
+            <div className="p-3 text-xs rounded-xl bg-emerald-950/60 border border-emerald-900/60 text-emerald-200">
               {successMessage}
             </div>
           )}
 
           {/* Rating selector (0.5 to 5.0) */}
-          <div>
-            <div className="flex justify-between items-center mb-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--color-sand-300)]">
-                Rating
-              </label>
-              <span className="text-sm font-bold text-[var(--color-accent)]">
-                {hoverRating || rating} / 5.0 ★
+          <div className="space-y-2">
+            <div className="flex justify-between items-center text-xs">
+              <span className="font-semibold uppercase tracking-wider text-[var(--text-faint)] text-[10px]">
+                Score
+              </span>
+              <span className="inline-flex items-center gap-1 font-mono font-bold text-sm text-[var(--color-gold)]">
+                <Star className="w-3.5 h-3.5 fill-current" />
+                {hoverRating || rating}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 py-1">
+
+            <div className="flex items-center gap-1 pt-1">
               {stars.map((starValue) => {
                 const isSelected = (hoverRating || rating) >= starValue;
                 return (
@@ -191,10 +142,10 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
                     onClick={() => setRating(starValue)}
                     onMouseEnter={() => setHoverRating(starValue)}
                     onMouseLeave={() => setHoverRating(null)}
-                    className={`h-7 px-1.5 flex-1 rounded flex items-center justify-center text-[11px] font-mono font-medium transition-all ${
+                    className={`h-7 flex-1 rounded-md flex items-center justify-center text-[10px] font-mono transition-all duration-150 ${
                       isSelected
-                        ? 'bg-[var(--color-accent)] text-[var(--color-plum-950)] font-bold shadow-sm'
-                        : 'bg-[var(--color-plum-950)] border border-[var(--color-sand-800)] text-[var(--color-text-faint)] hover:border-[var(--color-sand-600)]'
+                        ? 'bg-[var(--color-sand-100)] text-[var(--color-plum-950)] font-bold shadow-sm'
+                        : 'bg-[var(--color-plum-950)] border border-[var(--border-subtle)] text-[var(--text-faint)] hover:border-[var(--border-medium)]'
                     }`}
                   >
                     {starValue}
@@ -204,53 +155,35 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
             </div>
           </div>
 
-          {/* Review Body */}
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-sand-300)] mb-1.5">
-              Review or Notes (optional)
+          {/* Note */}
+          <div className="space-y-1.5">
+            <label className="block text-[10px] uppercase font-semibold tracking-wider text-[var(--text-faint)]">
+              Impression / Note
             </label>
             <textarea
-              rows={4}
+              rows={3}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder={
-                isTrack
-                  ? "What makes this track stand out? Lyrics, melody, hook, production..."
-                  : "What are your thoughts on this record? Production, atmosphere, track highlights..."
-              }
-              className="w-full rounded-lg px-3 py-2.5 bg-[var(--color-plum-950)] border border-[var(--color-sand-800)] text-sm text-[var(--color-text-main)] placeholder-[var(--color-text-faint)] focus:outline-none focus:border-[var(--color-sand-500)] resize-none"
+              placeholder="Record brief notes or thoughts..."
+              className="w-full rounded-xl px-3.5 py-2.5 bg-[var(--color-plum-950)] border border-[var(--border-subtle)] text-xs text-[var(--text-main)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--color-sand-300)] resize-none"
             />
-          </div>
-
-          {/* Spoilers */}
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="spoilers"
-              checked={containsSpoilers}
-              onChange={(e) => setContainsSpoilers(e.target.checked)}
-              className="accent-[var(--color-accent)] rounded"
-            />
-            <label htmlFor="spoilers" className="text-xs text-[var(--color-text-muted)] cursor-pointer">
-              Mark as containing spoilers / plot details
-            </label>
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--color-border-subtle)]">
+          <div className="flex justify-end gap-2.5 pt-2 border-t border-[var(--border-subtle)]">
             <button
               type="button"
               onClick={onClose}
-              className="btn-ghost-minimal"
+              className="btn-ghost-pill text-xs"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitMutation.isPending}
-              className="btn-accent px-5"
+              className="btn-sand text-xs"
             >
-              {submitMutation.isPending ? 'Logging...' : 'Log Music'}
+              {submitMutation.isPending ? 'Logging...' : 'Save Entry'}
             </button>
           </div>
         </form>
