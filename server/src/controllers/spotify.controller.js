@@ -46,9 +46,13 @@ const searchMusic = async (req, res) => {
     const validTypes = ['track', 'album', 'artist'].filter((t) => searchTypes.includes(t));
     const typesToQuery = validTypes.length > 0 ? validTypes : ['track', 'album'];
 
+    const parsedLimit = parseInt(limit, 10);
+    // Spotify Web API restricts multi-type search limits to maximum 10 in developer mode
+    const safeLimit = isNaN(parsedLimit) ? 10 : Math.min(Math.max(parsedLimit, 1), 10);
+
     const response = await spotifyApi.search(q.trim(), typesToQuery, {
-      limit: Math.min(parseInt(limit, 10) || 20, 50),
-      offset: parseInt(offset, 10) || 0,
+      limit: safeLimit,
+      offset: Math.max(parseInt(offset, 10) || 0, 0),
     });
 
     const body = response.body;

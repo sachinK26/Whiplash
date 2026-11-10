@@ -9,7 +9,7 @@ export function useSpotifySearch(query, type = 'album,track') {
     queryKey: ['spotify', 'search', query, type],
     queryFn: async () => {
       const { data } = await api.get('/spotify/search', {
-        params: { q: query, type, limit: 16 },
+        params: { q: query, type, limit: 10 },
       });
       return data;
     },
