@@ -363,3 +363,4 @@ export default function MusicDetails({ targetType = 'album', onOpenReviewModal }
     </div>
   );
 }
+
