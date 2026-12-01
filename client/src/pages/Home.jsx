@@ -19,7 +19,7 @@ export default function Home({ onOpenSearch, onSelectItem, onOpenReviewModal }) 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] flex flex-col pb-24">
       {/* Portfolio Ambient Aura */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[650px] h-[350px] bg-[radial-gradient(ellipse_at_center,rgba(59,22,73,0.3)_0%,rgba(11,2,13,0)_70%)] pointer-events-none blur-3xl animate-glow" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[650px] h-[350px] bg-[radial-gradient(ellipse_at_center,rgba(79,95,145,0.24)_0%,rgba(25,31,51,0)_70%)] pointer-events-none blur-3xl animate-glow" />
 
       {/* Hero Section */}
       <section className="relative pt-20 pb-16 px-6 sm:px-8 border-b border-[var(--border-subtle)] overflow-hidden">

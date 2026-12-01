@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useSubmitReview, useToggleHearlist, useToggleFavourite } from '../hooks/useMusic';
-import { X, Star, Bookmark, Heart, Disc, Music2 } from 'lucide-react';
+import { useSubmitReview } from '../hooks/useMusic';
+import { X, Star, Disc, Music2 } from 'lucide-react';
 
 export default function ReviewModal({ isOpen, onClose, targetItem }) {
   const { isAuthenticated } = useSelector((state) => state.auth);
@@ -13,8 +13,6 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
   const [successMessage, setSuccessMessage] = useState('');
 
   const submitMutation = useSubmitReview();
-  const hearlistMutation = useToggleHearlist();
-  const favouriteMutation = useToggleFavourite();
 
   if (!isOpen || !targetItem) return null;
 
@@ -28,6 +26,20 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
   const releaseYear = targetItem.releaseYear || (targetItem.releaseDate ? parseInt(targetItem.releaseDate.slice(0, 4)) : null);
   const spotifyId = targetItem.id || targetItem.spotifyId;
   const targetType = targetItem.targetType || 'album';
+
+  const activeRating = hoverRating !== null ? hoverRating : rating;
+
+  const handleStarMouseMove = (e, starIndex) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const isLeftHalf = e.clientX - rect.left < rect.width / 2;
+    setHoverRating(isLeftHalf ? starIndex - 0.5 : starIndex);
+  };
+
+  const handleStarClick = (e, starIndex) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const isLeftHalf = e.clientX - rect.left < rect.width / 2;
+    setRating(isLeftHalf ? starIndex - 0.5 : starIndex);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -53,24 +65,22 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
         containsSpoilers,
       });
 
-      setSuccessMessage('Entry saved to diary.');
+      setSuccessMessage('Review saved to your diary.');
       setTimeout(() => {
         setBody('');
         setSuccessMessage('');
         onClose();
       }, 600);
     } catch (err) {
-      setErrorMessage(err.response?.data?.message || 'Failed to save entry.');
+      setErrorMessage(err.response?.data?.message || 'Failed to save review.');
     }
   };
 
-  const stars = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0];
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in">
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className="relative w-full max-w-md glass-panel-elevated shadow-[0_24px_64px_rgba(0,0,0,0.85)] p-6 sm:p-7 rounded-2xl z-10 space-y-6">
+      <div className="relative w-full max-w-md glass-panel-elevated shadow-[0_24px_64px_rgba(0,0,0,0.75)] p-6 sm:p-7 rounded-2xl z-10 space-y-6">
         {/* Modal Header */}
         <div className="flex items-start justify-between border-b border-[var(--border-subtle)] pb-4">
           <div className="flex items-center gap-3.5">
@@ -78,10 +88,10 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
               <img
                 src={coverImage}
                 alt="Cover"
-                className="w-12 h-12 rounded-xl object-cover bg-[var(--color-plum-950)] border border-[var(--border-subtle)] shadow-sm shrink-0"
+                className="w-12 h-12 rounded-xl object-cover bg-[var(--color-midnight-950)] border border-[var(--border-subtle)] shadow-sm shrink-0"
               />
             ) : (
-              <div className="w-12 h-12 rounded-xl bg-[var(--color-plum-950)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 text-[var(--text-faint)]">
+              <div className="w-12 h-12 rounded-xl bg-[var(--color-midnight-950)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 text-[var(--text-faint)]">
                 {isTrack ? <Music2 className="w-5 h-5" /> : <Disc className="w-5 h-5" />}
               </div>
             )}
@@ -120,53 +130,75 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
             </div>
           )}
 
-          {/* Rating selector (0.5 to 5.0) */}
-          <div className="space-y-2">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold uppercase tracking-wider text-[var(--text-faint)] text-[10px]">
-                Score
-              </span>
-              <span className="inline-flex items-center gap-1 font-mono font-bold text-sm text-[var(--color-gold)]">
-                <Star className="w-3.5 h-3.5 fill-current" />
-                {hoverRating || rating}
-              </span>
-            </div>
+          {/* 5 Large Interactive Stars (supports half-stars, no numbers) */}
+          <div className="space-y-2.5">
+            <span className="block font-semibold uppercase tracking-wider text-[var(--text-faint)] text-[10px]">
+              Rating
+            </span>
 
-            <div className="flex items-center gap-1 pt-1">
-              {stars.map((starValue) => {
-                const isSelected = (hoverRating || rating) >= starValue;
+            <div
+              className="flex items-center justify-center gap-2.5 py-2"
+              onMouseLeave={() => setHoverRating(null)}
+            >
+              {[1, 2, 3, 4, 5].map((starIndex) => {
+                const isFull = activeRating >= starIndex;
+                const isHalf = !isFull && activeRating >= starIndex - 0.5;
+
                 return (
                   <button
+                    key={starIndex}
                     type="button"
-                    key={starValue}
-                    onClick={() => setRating(starValue)}
-                    onMouseEnter={() => setHoverRating(starValue)}
-                    onMouseLeave={() => setHoverRating(null)}
-                    className={`h-7 flex-1 rounded-md flex items-center justify-center text-[10px] font-mono transition-all duration-150 ${
-                      isSelected
-                        ? 'bg-[var(--color-sand-100)] text-[var(--color-plum-950)] font-bold shadow-sm'
-                        : 'bg-[var(--color-plum-950)] border border-[var(--border-subtle)] text-[var(--text-faint)] hover:border-[var(--border-medium)]'
-                    }`}
+                    aria-label={`Rate ${starIndex} stars`}
+                    onMouseMove={(e) => handleStarMouseMove(e, starIndex)}
+                    onClick={(e) => handleStarClick(e, starIndex)}
+                    className="relative w-10 h-10 flex items-center justify-center cursor-pointer transition-transform duration-150 hover:scale-110 focus:outline-none"
                   >
-                    {starValue}
+                    {/* Base Empty Star */}
+                    <Star className="w-9 h-9 text-[var(--text-faint)]/40 stroke-[1.5]" />
+
+                    {/* Full Fill */}
+                    {isFull && (
+                      <Star className="w-9 h-9 text-[var(--color-gold)] fill-[var(--color-gold)] absolute inset-0 m-auto transition-all duration-150" />
+                    )}
+
+                    {/* Half Fill (clipped to left 50%) */}
+                    {isHalf && (
+                      <div className="absolute inset-0 m-auto w-9 h-9 overflow-hidden" style={{ clipPath: 'inset(0 50% 0 0)' }}>
+                        <Star className="w-9 h-9 text-[var(--color-gold)] fill-[var(--color-gold)]" />
+                      </div>
+                    )}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Note */}
+          {/* Review Body */}
           <div className="space-y-1.5">
             <label className="block text-[10px] uppercase font-semibold tracking-wider text-[var(--text-faint)]">
-              Impression / Note
+              Leave review
             </label>
             <textarea
-              rows={3}
+              rows={4}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder="Record brief notes or thoughts..."
-              className="w-full rounded-xl px-3.5 py-2.5 bg-[var(--color-plum-950)] border border-[var(--border-subtle)] text-xs text-[var(--text-main)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--color-sand-300)] resize-none"
+              placeholder="Write your review..."
+              className="w-full rounded-xl px-3.5 py-2.5 bg-[var(--color-midnight-950)] border border-[var(--border-subtle)] text-xs text-[var(--text-main)] placeholder-[var(--text-faint)] focus:outline-none focus:border-[var(--color-beige-300)] resize-none"
             />
+          </div>
+
+          {/* Spoilers */}
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="spoilers"
+              checked={containsSpoilers}
+              onChange={(e) => setContainsSpoilers(e.target.checked)}
+              className="accent-[var(--color-gold)] rounded"
+            />
+            <label htmlFor="spoilers" className="text-xs text-[var(--text-subtle)] cursor-pointer">
+              Contains spoilers
+            </label>
           </div>
 
           {/* Actions */}
@@ -183,7 +215,7 @@ export default function ReviewModal({ isOpen, onClose, targetItem }) {
               disabled={submitMutation.isPending}
               className="btn-sand text-xs"
             >
-              {submitMutation.isPending ? 'Logging...' : 'Save Entry'}
+              {submitMutation.isPending ? 'Saving...' : 'Publish Review'}
             </button>
           </div>
         </form>

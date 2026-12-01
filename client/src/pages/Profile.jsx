@@ -50,7 +50,7 @@ export default function Profile({ onSelectItem, onOpenReviewModal }) {
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] pb-24">
       {/* Editorial Profile Header */}
-      <section className="border-b border-[var(--border-subtle)] bg-[radial-gradient(ellipse_at_top,rgba(45,16,56,0.35)_0%,rgba(11,2,13,0.95)_75%)] py-14 px-6 sm:px-8">
+      <section className="border-b border-[var(--border-subtle)] bg-[radial-gradient(ellipse_at_top,rgba(62,75,117,0.32)_0%,rgba(25,31,51,0.95)_75%)] py-14 px-6 sm:px-8">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center sm:items-start gap-7">
           {/* Avatar with subtle glow */}
           <div className="relative group">
